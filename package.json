@@ -1,0 +1,28 @@
+{
+  "name": "3d-space",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "generate:demo": "node scripts/generate-demo.mjs",
+    "predev": "npm run generate:demo",
+    "prebuild": "npm run generate:demo",
+    "pretest": "npm run generate:demo",
+    "test:browser": "node scripts/smoke-browser.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "vite": "8.4.6"
+  },
+  "engines": {
+    "node": "24.24.0"
+  }
+}

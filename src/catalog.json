@@ -1,0 +1,172 @@
+[
+  {
+    "id": "orbit-knot",
+    "title": "Orbit Knot",
+    "category": "Sculpture",
+    "description": "A study in uninterrupted curves and interwoven forms. This original demonstration mesh tests smooth surface rendering in the gallery.",
+    "source": "models/demo/orbit-knot/preview.stl",
+    "preview": "models/demo/orbit-knot/preview.stl",
+    "demo": true,
+    "position": [
+      0,
+      -0.8
+    ],
+    "displayHeight": 2.45,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "color": "#b29bd9",
+    "variants": [
+      {
+        "name": "Lavender",
+        "color": "#b29bd9"
+      },
+      {
+        "name": "Porcelain",
+        "color": "#e6d4b5"
+      },
+      {
+        "name": "Moss",
+        "color": "#809e83"
+      }
+    ],
+    "makerworld": null,
+    "profiles": [],
+    "smooth": true
+  },
+  {
+    "id": "ripple-vessel",
+    "title": "Ripple Vessel",
+    "category": "Home",
+    "description": "An earthy, ribbed vessel with a hollow interior. An example of a simple source-derived mesh displayed at an intentionally enlarged museum scale.",
+    "source": "models/demo/ripple-vessel/preview.stl",
+    "preview": "models/demo/ripple-vessel/preview.stl",
+    "demo": true,
+    "position": [
+      -5.3,
+      -4.2
+    ],
+    "displayHeight": 1.65,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "color": "#c47d53",
+    "variants": [
+      {
+        "name": "Terracotta",
+        "color": "#c47d53"
+      },
+      {
+        "name": "Sand",
+        "color": "#d3b68d"
+      },
+      {
+        "name": "Sage",
+        "color": "#9ea889"
+      }
+    ],
+    "makerworld": null,
+    "profiles": [],
+    "smooth": true
+  },
+  {
+    "id": "alpine-study",
+    "title": "Alpine Study",
+    "category": "Sculpture",
+    "description": "A faceted mountain range with a slate-blue body and snow-white peaks. This example preserves the original multi-material assignments in a GLB preview.",
+    "source": "models/demo/alpine-study/preview.glb",
+    "preview": "models/demo/alpine-study/preview.glb",
+    "demo": true,
+    "position": [
+      5.3,
+      -4.2
+    ],
+    "displayHeight": 1.7,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "color": "#8197b9",
+    "variants": [],
+    "makerworld": null,
+    "profiles": []
+  },
+  {
+    "id": "woven-ring",
+    "title": "Woven Ring",
+    "category": "Desk objects",
+    "description": "A tactile ring with a repeating sculptural texture. A simple demonstration of a model with many small surface details.",
+    "source": "models/demo/woven-ring/preview.stl",
+    "preview": "models/demo/woven-ring/preview.stl",
+    "demo": true,
+    "position": [
+      -5.3,
+      3.9
+    ],
+    "displayHeight": 1.6,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "color": "#ebc686",
+    "variants": [
+      {
+        "name": "Honey",
+        "color": "#ebc686"
+      },
+      {
+        "name": "Ivory",
+        "color": "#e9e2cf"
+      },
+      {
+        "name": "Rose",
+        "color": "#ce9e94"
+      }
+    ],
+    "makerworld": null,
+    "profiles": [],
+    "smooth": true
+  },
+  {
+    "id": "facet",
+    "title": "Facet",
+    "category": "Desk objects",
+    "description": "A geometric study of light and planes, included to exercise configurable orientation, scale and material previews.",
+    "source": "models/demo/facet/preview.stl",
+    "preview": "models/demo/facet/preview.stl",
+    "demo": true,
+    "position": [
+      5.3,
+      3.9
+    ],
+    "displayHeight": 1.8,
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "color": "#88b5a1",
+    "variants": [
+      {
+        "name": "Jade",
+        "color": "#88b5a1"
+      },
+      {
+        "name": "Lilac",
+        "color": "#b29bd9"
+      },
+      {
+        "name": "Slate",
+        "color": "#8593a8"
+      }
+    ],
+    "makerworld": null,
+    "profiles": []
+  }
+]

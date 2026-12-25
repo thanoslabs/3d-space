@@ -1,7 +1,10 @@
 ---
-title: Home
+title: 3D Space
 ---
 
-Project documentation. Every markdown file under `docs/` is built into a static site by [nebula-md](https://github.com/thanoslabs/nebula-md) and published to GitHub Pages on merge to `main` (public repositories only).
+Project documentation for the interactive 3D-print gallery.
 
-Link between pages with Obsidian-style `[[wikilinks]]`.
+- [Implementation roadmap](roadmap.md)
+- [Model authoring guide](../models/README.md)
+
+The GitHub Pages root serves the gallery application rather than a second documentation site.

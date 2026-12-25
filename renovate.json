@@ -13,7 +13,8 @@
     "asdf",
     "docker-compose",
     "github-actions",
-    "gomod"
+    "gomod",
+    "npm"
   ],
   "packageRules": [
     {
