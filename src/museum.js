@@ -72,92 +72,142 @@ function bench(parent,x,z,angle=0){
   for(let i=0;i<4;i++)box(g,0,.47,(i-1.5)*.17,2.03,.14,.155,palette.plank);
   return g;
 }
-function wall(parent,length,angle,x,z){
+function wall(parent,segment){
+  const length=segment.hi-segment.lo,mid=(segment.lo+segment.hi)/2;
+  const [x,z]=segment.axis==='x'?[mid,segment.line]:[segment.line,mid];
+  const angle={north:0,south:Math.PI,west:Math.PI/2,east:-Math.PI/2}[segment.side];
   const w=group(parent,x,0,z);w.rotation.y=angle;
+  if(segment.style==='cutaway'){
+    box(w,0,.10,0,length,.20,.32,palette.trim);
+    return;
+  }
   box(w,0,2.45,0,length,4.9,.32,palette.plaster);
-  box(w,0,.15,.26,length,.30,.21,palette.trim);
-  box(w,0,4.75,.21,length,.3,.26,palette.trim);
-  box(w,0,4.95,.18,length,.1,.35,palette.dark);
-  const locations=length>17?[-6,-2,2,6]:[-5.2,0,5.2];
-  locations.forEach((px,i)=>archWindow(w,px,.72,.19,2.6,3.45));
-  const pillars=length>17?[-8.75,-4,0,4,8.75]:[-7.8,-2.6,2.6,7.8];
-  for(const px of pillars){
-    box(w,px,2.35,.28,.31,4.65,.39,palette.stone);
-    box(w,px,.28,.28,.52,.51,.5,palette.trim);
-    box(w,px,4.64,.28,.51,.32,.48,palette.trim);
-    if(Math.abs(px)<length/2-.6)lantern(w,px,2.55,.53);
-  }
-  // A readable gallery banner on the wall.
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=512;
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#854b3d';ctx.fillRect(0,0,256,512);
-  ctx.strokeStyle='#e4b777';ctx.lineWidth=6;ctx.strokeRect(15,15,226,482);
-  ctx.strokeStyle='#e4b777';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(128,76);ctx.lineTo(186,108);ctx.lineTo(186,174);ctx.lineTo(128,208);ctx.lineTo(70,174);ctx.lineTo(70,108);ctx.closePath();ctx.moveTo(70,108);ctx.lineTo(128,141);ctx.lineTo(186,108);ctx.moveTo(128,141);ctx.lineTo(128,208);ctx.stroke();
-  ctx.fillStyle='#f4d1a2';ctx.textAlign='center';ctx.font='bold 34px sans-serif';ctx.fillText('3D SPACE',128,280);
-  ctx.font='20px sans-serif';ctx.fillText('PRINT DESIGN',128,325);ctx.fillText('GALLERY',128,357);
-  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
-  for(const px of (length>17?[-7.8,4.2]:[-3.9,7])){
-    for(let i=0;i<8;i++){
-      const yy=4.81-i*.24,xx=px+Math.sin(i*1.22)*.10;
-      const leaf=mesh(w,new T.IcosahedronGeometry(.14,0),palette.leaf[i%3],xx,yy,.44);
-      leaf.scale.set(1.1,1.5,.55);leaf.rotation.z=(i%2?1:-1)*.55;
-      if(i<5){const peer=mesh(w,new T.IcosahedronGeometry(.13,0),palette.leaf[(i+1)%3],xx+.18,yy+.04,.44);peer.scale.set(1.1,1.5,.55);}
+  box(w,0,.15,.21,length,.30,.18,palette.trim);
+  box(w,0,4.75,.15,length,.3,.28,palette.trim);
+  box(w,0,4.95,.06,length,.1,.36,palette.dark);
+  if(segment.style==='windowed'&&length>=3.3){
+    const bays=Math.max(1,Math.floor(length/4.1)),bay=length/bays;
+    for(let i=0;i<bays;i++){
+      const px=-length/2+bay*(i+.5);
+      archWindow(w,px,.72,.19,Math.min(2.6,bay-.9),3.45);
     }
+    for(let i=0;i<=bays;i++){
+      const px=-length/2+bay*i;
+      box(w,px,2.35,.28,.31,4.65,.39,palette.stone);
+      box(w,px,.28,.28,.52,.51,.5,palette.trim);
+      box(w,px,4.64,.28,.51,.32,.48,palette.trim);
+      if(i>0&&i<bays)lantern(w,px,2.55,.53);
+      if(length>8&&i===bays-1){
+        for(let j=0;j<7;j++){
+          const leaf=mesh(w,new T.IcosahedronGeometry(.14,0),palette.leaf[j%3],px+.22+Math.sin(j*1.22)*.10,4.81-j*.24,.44);
+          leaf.scale.set(1.1,1.5,.55);leaf.rotation.z=(j%2?1:-1)*.55;
+        }
+      }
+    }
+  }else if(length>2.5){
+    const n=Math.max(1,Math.floor(length/4));
+    for(let i=0;i<n;i++)lantern(w,-length/2+length/n*(i+.5),2.55,.26);
   }
-  if(length>17)mesh(w,new T.PlaneGeometry(1.1,2.2),new T.MeshStandardMaterial({map:texture,roughness:1}),0,3.05,.53,false);
+  if(segment.style==='windowed'&&length>17){
+    const canvas=document.createElement('canvas');canvas.width=256;canvas.height=512;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#854b3d';ctx.fillRect(0,0,256,512);
+    ctx.strokeStyle='#e4b777';ctx.lineWidth=6;ctx.strokeRect(15,15,226,482);
+    ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(128,76);ctx.lineTo(186,108);ctx.lineTo(186,174);ctx.lineTo(128,208);ctx.lineTo(70,174);ctx.lineTo(70,108);ctx.closePath();ctx.moveTo(70,108);ctx.lineTo(128,141);ctx.lineTo(186,108);ctx.moveTo(128,141);ctx.lineTo(128,208);ctx.stroke();
+    ctx.fillStyle='#f4d1a2';ctx.textAlign='center';ctx.font='bold 34px sans-serif';ctx.fillText('3D SPACE',128,280);
+    ctx.font='20px sans-serif';ctx.fillText('PRINT DESIGN',128,325);ctx.fillText('GALLERY',128,357);
+    const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    mesh(w,new T.PlaneGeometry(1.1,2.2),new T.MeshStandardMaterial({map:texture,roughness:1}),0,3.05,.53,false);
+  }
 }
-export function createMuseum(scene,exhibits){
-  const room=group(scene);
-  box(room,0,-.35,0,18.5,.65,16.6,palette.dark);
-  const tiles=palette.floor.map(()=>[]);
-  for(let i=0;i<18;i++)for(let j=0;j<16;j++){
-    tiles[Math.floor(rng(i*101+j)*tiles.length)].push([i-8.5,j-7.5]);
+function doorway(parent,door){
+  const mid=(door.lo+door.hi)/2,[x,z]=door.axis==='x'?[mid,door.line]:[door.line,mid];
+  const g=group(parent,x,0,z);g.rotation.y=door.axis==='x'?0:Math.PI/2;
+  const r=door.width/2,outer=r+.18,shoulder=2.12,s=new T.Shape();
+  s.moveTo(-outer,0);s.lineTo(outer,0);s.lineTo(outer,shoulder);
+  s.absarc(0,shoulder,outer,0,Math.PI,false);s.lineTo(-outer,0);
+  // The opening meets the floor. A single U-shaped profile avoids an
+  // accidental threshold mesh sealing the portal.
+  const border=new T.Shape();
+  border.moveTo(-outer,0);border.lineTo(-outer,shoulder);
+  border.absarc(0,shoulder,outer,Math.PI,0,true);
+  border.lineTo(outer,0);border.lineTo(r,0);border.lineTo(r,shoulder);
+  border.absarc(0,shoulder,r,0,Math.PI,false);border.lineTo(-r,0);border.closePath();
+  mesh(g,new T.ExtrudeGeometry(border,{depth:.34,bevelEnabled:false,curveSegments:24}),palette.trim,0,0,-.17);
+  for(const side of [-1,1]){
+    box(g,side*(r+.09),.24,0,.18,.48,.50,palette.stone);
+  }
+  box(g,0,.02,0,door.width,.035,.34,palette.gold,false);
+}
+function floor(parent,space){
+  const [x,z]=space.center,[w,d]=space.size;
+  box(parent,x,-.35,z,w,.65,d,palette.dark);
+  const nx=Math.ceil(w),nz=Math.ceil(d),tw=w/nx,td=d/nz,tiles=palette.floor.map(()=>[]);
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const tx=space.minX+tw*(i+.5),tz=space.minZ+td*(j+.5);
+    tiles[Math.floor(rng(Math.round(tx*101)+Math.round(tz*17))*tiles.length)].push([tx,tz]);
   }
   tiles.forEach((positions,i)=>{
+    if(!positions.length)return;
     const instance=new T.InstancedMesh(cube,palette.floor[i],positions.length),dummy=new T.Object3D();
-    positions.forEach(([x,z],j)=>{dummy.position.set(x,-.022,z);dummy.scale.set(.988,.07,.988);dummy.updateMatrix();instance.setMatrixAt(j,dummy.matrix);});
-    instance.receiveShadow=true;room.add(instance);
+    positions.forEach(([tx,tz],j)=>{dummy.position.set(tx,-.022,tz);dummy.scale.set(tw-.012,.07,td-.012);dummy.updateMatrix();instance.setMatrixAt(j,dummy.matrix);});
+    instance.receiveShadow=true;parent.add(instance);
   });
-  // The front sides of the architectural dollhouse stay open.
-  wall(room,18,0,0,-8.05);
-  wall(room,16,Math.PI/2,-9.05,0);
-  box(room,0,.1,8.12,18.35,.19,.30,palette.trim);
-  box(room,9.12,.1,0,.30,.19,16.2,palette.trim);
-  // Gold-bordered maroon carpet and entrance runner.
-  box(room,0,.027,-.55,5.30,.035,7.1,palette.edge,false);
-  box(room,0,.049,-.55,5.13,.020,6.93,palette.rug,false);
-  box(room,0,.03,5.45,2.4,.035,5,palette.edge,false);
-  box(room,0,.05,5.45,2.24,.025,4.85,palette.rug,false);
-  const obstacles=[];
-  const props=[[-7.6,-6.45],[7.6,-6.35],[-7.8,6.4],[7.8,6.4]];
-  for(const [x,z] of props){plant(room,x,z,.96);obstacles.push({x,z,hx:.45,hz:.45});}
-  bench(room,-7.8,-.1,Math.PI/2);obstacles.push({x:-7.8,z:-.1,hx:.32,hz:1.06});
-  bench(room,7.5,-.1,Math.PI/2);obstacles.push({x:7.5,z:-.1,hx:.32,hz:1.06});
-  bench(room,3.6,6.65);obstacles.push({x:3.6,z:6.65,hx:1.1,hz:.35});
-  // Plinths and display anchors are driven entirely by catalog positioning.
-  const anchors=new Map(),markers=new Map(),pedestals=new Map();
+}
+function createDisplay(parent,display,glowMaterial){
+  const {x,z,width:w,depth:d,height:h,lit,type}=display;
+  const g=group(parent,x,0,z);g.rotation.y=display.rotation*Math.PI/180;
+  const bodyMat=display.color?mat(display.color):palette.plinth;
+  if(lit){
+    const pool=mesh(g,new T.PlaneGeometry(w+1.8,d+1.8),glowMaterial,0,.075,0,false);pool.rotation.x=-Math.PI/2;
+    const glow=new T.PointLight('#ffc47a',2.5,3.7,2);glow.position.set(0,.22,0);g.add(glow);
+  }
+  if(type==='table'){
+    const leg= Math.min(.18,w*.15,d*.15);
+    for(const a of [-1,1])for(const b of [-1,1])box(g,a*(w/2-leg), (h-.15)/2,b*(d/2-leg),leg,h-.15,leg,bodyMat);
+    box(g,0,h-.19,0,w-.10,.18,d-.10,palette.wood);
+    box(g,0,h-.06,0,w,.12,d,palette.ivory);
+    if(lit)box(g,0,h-.24,0,w-.18,.05,d-.18,palette.light,false);
+    if(display.exhibit)box(g,0,h-.19,d/2+.01,Math.min(.65,w*.4),.14,.045,palette.gold);
+  }else{
+    box(g,0,.08,0,w-.08,.16,d-.08,palette.gold);
+    if(lit)box(g,0,.17,0,w-.12,.075,d-.12,palette.light,false);
+    const bodyH=h-.29;
+    box(g,0,.19+bodyH/2,0,w-.22,bodyH,d-.22,bodyMat);
+    box(g,0,h-.15,0,w,.15,d,palette.ivory);
+    box(g,0,h-.04,0,w-.32,.08,d-.32,palette.trim);
+    if(display.exhibit)box(g,0,h*.48,d/2-.085,Math.min(.66,w*.45),.27,.065,palette.gold);
+  }
+  const anchor=group(g,0,h,0);
+  return {g,anchor};
+}
+export function createMuseum(scene,plan){
+  const room=group(scene);
+  for(const space of plan.spaces)floor(room,space);
+  for(const segment of plan.walls)wall(room,segment);
+  for(const door of plan.doors)doorway(room,door);
+  for(const r of plan.rugs){
+    box(room,r.x,.027,r.z,r.width,.035,r.depth,palette.edge,false);
+    box(room,r.x,.049,r.z,r.width-.16,.02,r.depth-.16,r.color?mat(r.color):palette.rug,false);
+  }
+  for(const prop of plan.props){
+    if(prop.type==='plant')plant(room,prop.x,prop.z,prop.scale);
+    else {const b=bench(room,prop.x,prop.z,prop.rotation*Math.PI/180);b.scale.setScalar(prop.scale);}
+  }
+  const anchors=new Map(),markers=new Map(),pedestals=new Map(),fixtures=new Map();
   const glowCanvas=document.createElement('canvas');glowCanvas.width=128;glowCanvas.height=128;
   const glowCtx=glowCanvas.getContext('2d'),gradient=glowCtx.createRadialGradient(64,64,16,64,64,64);
   gradient.addColorStop(0,'rgba(255,175,68,0.7)');gradient.addColorStop(.5,'rgba(255,175,68,0.22)');gradient.addColorStop(1,'rgba(255,175,68,0)');
   glowCtx.fillStyle=gradient;glowCtx.fillRect(0,0,128,128);
   const glowMap=new T.CanvasTexture(glowCanvas);glowMap.colorSpace=T.SRGBColorSpace;
   const glowMaterial=new T.MeshBasicMaterial({map:glowMap,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
-  for(const item of exhibits){
-    const [x,z]=item.position,featured=item.id===exhibits[0].id, width=featured?2.85:2.06, height=featured?.99:.82;
-    const g=group(room,x,0,z);
-    const pool=mesh(g,new T.PlaneGeometry(width+1.8,width+1.8),glowMaterial,0,.075,0,false);pool.rotation.x=-Math.PI/2;
-    box(g,0,.12,0,width+.12,.16,width+.12,palette.gold);
-    box(g,0,.17,0,width+.02,.075,width+.02,palette.light,false);
-    box(g,0,(height+.19)/2,0,width,height-.19,width,palette.plinth);
-    box(g,0,height,0,width+.22,.15,width+.22,palette.ivory);
-    box(g,0,height+.105,0,width-.12,.085,width-.12,palette.trim);
-    box(g,0,height*.54,width/2+.025,.66,.27,.065,palette.gold);
-    const glow=new T.PointLight('#ffc47a',2.5,3.7,2);glow.position.set(0,.22,0);g.add(glow);
-    const anchor=group(g,0,height+.15,0);anchors.set(item.id,anchor);
-    markers.set(item.id,new T.Vector3(x,height+.17+item.displayHeight+.45,z));
-    obstacles.push({x,z,hx:(width+.25)/2,hz:(width+.25)/2});
-    pedestals.set(item.id,g);
+  for(const display of plan.displays){
+    const {g,anchor}=createDisplay(room,display,glowMaterial);
+    fixtures.set(display.id,g);
+    if(!display.exhibit)continue;
+    anchors.set(display.exhibit,anchor);pedestals.set(display.exhibit,g);
+    markers.set(display.exhibit,new T.Vector3(display.x,display.height+display.displayHeight+.45,display.z));
   }
-  return {room,anchors,markers,obstacles,pedestals};
+  return {room,anchors,markers,pedestals,fixtures};
 }
 function limb(parent,x,y,z,w,h,d,m){
   const pivot=group(parent,x,y,z);box(pivot,0,-h/2,0,w,h,d,m);return pivot;

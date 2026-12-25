@@ -12,8 +12,9 @@ commit designs without the owner's authorization to publish them publicly.
 - Plain ES modules, Three.js, Vite and CSS.
 - `src/catalog.json` is the exhibit metadata; `models/` contains source design
   files and browser previews. Only files named `preview.glb/stl` are bundled.
-- `scripts/generate-demo.mjs` deterministically generates illustrative first-run
-  meshes. No generated files or build output should be committed.
+- `src/layout.json` defines rooms, corridors, connections and fixtures;
+  `src/layout.js` validates and compiles it for rendering and navigation.
+- Commit source-derived web previews, but not generated site build output.
 - `docs/roadmap.md` tracks milestone plan; docs are plain Markdown.
 
 ## Development and testing

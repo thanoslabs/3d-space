@@ -6,10 +6,6 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "generate:demo": "node scripts/generate-demo.mjs",
-    "predev": "npm run generate:demo",
-    "prebuild": "npm run generate:demo",
-    "pretest": "npm run generate:demo",
     "test:browser": "node scripts/smoke-browser.mjs"
   },
   "type": "module",
