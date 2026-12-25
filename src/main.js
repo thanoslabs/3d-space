@@ -30,10 +30,7 @@ catch(error){
     for(const link of links){try{const u=new URL(link.url);if(u.protocol==='https:'&&(u.hostname==='makerworld.com'||u.hostname.endsWith('.makerworld.com'))){const a=document.createElement('a');a.className='profile-link';a.target='_blank';a.rel='noopener noreferrer';a.href=u.href;a.textContent=link.name+' ↗';row.append(a);}}catch{}}
     $('collection-list').append(row);
   }
-  $('counter').textContent=catalog.length+(catalog.length===1?' exhibit':' exhibits');
-  $('collection-tab').onclick=()=>{$('collection').showModal();};
-  $('gallery-tab').onclick=()=>{$('collection').showModal();};
-  $('about-tab').onclick=()=>{$('about').showModal();};
+  $('collection-open').onclick=()=>{$('collection').showModal();};
   document.querySelectorAll('.close-modal').forEach(button=>button.onclick=()=>button.closest('dialog').close());
   $('notice').textContent='WebGL unavailable. Browse the collection in list view.';$('notice').hidden=false;
   $('collection').showModal();return;
@@ -86,20 +83,14 @@ new ResizeObserver(resizePreview).observe($('preview'));
 function message(text){
   const n=$('notice');n.textContent=text;n.hidden=false;clearTimeout(message.timer);message.timer=setTimeout(()=>n.hidden=true,3600);
 }
-function showGallery(){if($('collection').open)$('collection').close();if($('about').open)$('about').close();closePanel();}
 function closePanel(){
   const wasOpen=!!selected;
   $('panel').hidden=true;selected=null;paused=false;if(wasOpen)canvas.focus({preventScroll:true});
   if(previewModel){previewStage?.remove(previewModel);releaseClone(previewModel);previewModel=null;}
 }
 function clearMove(){keys.clear();joy.x=joy.y=0;path=[];destinationExhibit=null;roomDestination=null;showRoom();$('joystick-knob').style.transform='';}
-function setTab(tab){for(const id of ['gallery','collection','about'])$(id+'-tab').classList.toggle('active',id===tab);}
-$('gallery-tab').onclick=()=>{showGallery();setTab('gallery');};
-for(const id of ['collection','about']){
-  $(id+'-tab').onclick=()=>{closePanel();clearMove();$(id).showModal();setTab(id);};
-  $(id).addEventListener('close',()=>setTab('gallery'));
-  $(id).querySelectorAll('.close-modal').forEach(b=>b.onclick=()=>$(id).close());
-}
+$('collection-open').onclick=()=>{closePanel();clearMove();$('collection').showModal();};
+$('collection').querySelector('.close-modal').onclick=()=>$('collection').close();
 $('close-panel').onclick=closePanel;
 $('zoom-in').onclick=()=>{zoom=Math.min(1.7,zoom+.15);updateCamera();};
 $('zoom-out').onclick=()=>{zoom=Math.max(.75,zoom-.15);updateCamera();};
@@ -218,7 +209,6 @@ for(const item of catalog){
   const arrow=document.createElement('span');arrow.textContent='›';row.append(dot,content,arrow);row.style.gridTemplateColumns='12px 1fr 15px';row.style.display='grid';row.onclick=()=>inspect(item);$('collection-list').append(row);
   appearance.set(item.id,{scale:1,baseScale:1,variant:item.variants?.[0]?.name??null});
 }
-$('counter').textContent=catalog.length+(catalog.length===1?' exhibit':' exhibits');
 async function prepare(){
   await Promise.all(catalog.map(async item=>{
     try{
@@ -235,7 +225,7 @@ window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   const k=e.key.toLowerCase();
   if(k==='escape'){if(selected){closePanel();e.preventDefault();}return;}
-  if($('collection').open||$('about').open||paused||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  if($('collection').open||paused||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
   if(moveKeys.has(k)){e.preventDefault();keys.add(k);path=[];destinationExhibit=null;roomDestination=null;showRoom();}
   if(k==='e'&&!e.repeat){inspect(near);e.preventDefault();}
 });
@@ -278,7 +268,7 @@ function animate(){
   requestAnimationFrame(animate);
   const now=performance.now(),dt=Math.min((now-previous)/1000,.05);previous=now;t+=dt;
   move.set(0,0,0);let stride=dt*3.4;
-  if(!paused&&!$('collection').open&&!$('about').open){
+  if(!paused&&!$('collection').open){
     const f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'))-joy.y;
     const r=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))+joy.x;
     if(f||r){move.copy(forward).multiplyScalar(f).addScaledVector(right,r);if(move.length()>1)move.normalize();}

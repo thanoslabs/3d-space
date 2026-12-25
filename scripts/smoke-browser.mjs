@@ -33,7 +33,8 @@ try {
   assert.equal(await page.locator('.exhibit-label').count(),catalog.length);
   assert.equal(await page.locator('#notice').isVisible(),false);
   // Real source-derived GLB, with no demo entries or single-colour swatches.
-  assert.equal(await page.locator('#counter').textContent(),'1 exhibit');
+  assert.equal(await page.locator('header, nav, .topbar').count(),0);
+  assert(await page.getByRole('button',{name:'Collection',exact:true}).isVisible());
   await page.getByRole('button',{name:'Collection',exact:true}).click();
   assert.equal(await page.locator('#collection-list button').count(),1);
   await page.locator('#collection-list button').first().click();
@@ -64,6 +65,7 @@ try {
   // Mobile viewport exposes touch controls and uses the same model metadata.
   await page.setViewportSize({width:390,height:844});
   assert(await page.locator('#joystick').isVisible());
+  assert.equal(await page.locator('header, nav, .topbar').count(),0);
   await page.getByRole('button',{name:'Collection',exact:true}).click();
   await page.locator('#collection-list button').last().click();
   assert(await page.locator('#panel').isVisible());
@@ -80,7 +82,10 @@ try {
   await fallback.goto('http://127.0.0.1:'+server.address().port+'/3d-space/');
   await fallback.locator('#collection').waitFor({state:'visible'});
   assert.equal(await fallback.locator('.fallback-item').count(),catalog.length);
-  console.log('Production gallery smoke test passed (nested Pages URL, real GLB, scale, cross-room walking, mobile and WebGL fallback).');
+  await fallback.getByRole('button',{name:'Close collection'}).click();
+  await fallback.getByRole('button',{name:'Collection',exact:true}).click();
+  assert(await fallback.locator('#collection').isVisible());
+  console.log('Production gallery smoke test passed (nested Pages URL, header-free gallery, collection access, real GLB, scale, cross-room walking, mobile and WebGL fallback).');
 }finally{
   await browser?.close();await new Promise(r=>server.close(r));
 }
