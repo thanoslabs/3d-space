@@ -25,9 +25,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The first-run demo geometry is generated locally by a deterministic script.
-The preview app uses five original illustrative meshes, **not** published print
-projects. No external API or backend is required.
+The gallery features the first source-derived sculpture, Puffer Snoopy V1.4.
+The remaining displays are empty. No external API or backend is required.
 
 ## Explore
 
@@ -36,13 +35,14 @@ projects. No external API or backend is required.
 - Click or approach an exhibit and press E to inspect it; drag to orbit, zoom,
   preview colours and adjust gallery display scale. Esc dismisses the inspector.
 - Open Collection to browse directly. Print links appear only when configured.
+- Choose a room to walk there, or toggle the overview to see the full museum.
 
 ## Add a design
 
 See the [model authoring guide](models/README.md). Put the original source file
 and the source-derived GLB/STL preview in the design's folder, then add a catalog
-entry with placement, display height, optional material variants and actual
-MakerWorld URLs. Gallery display scale does not affect print dimensions.
+entry with display height, optional material variants and actual MakerWorld URLs.
+Assign the exhibit ID to a display in the [JSON floor plan](docs/layout.md). Gallery display scale does not affect print dimensions.
 
 ## Deployment
 

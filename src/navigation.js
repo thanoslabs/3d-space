@@ -1,60 +1,117 @@
-// Pure navigation helpers shared between game input and unit tests.
-export const ROOM = { minX:-8.25,maxX:8.25,minZ:-7.1,maxZ:7.1 };
-export function walkable(x,z,obstacles,radius=.29) {
-  return x>=ROOM.minX+radius && x<=ROOM.maxX-radius &&
-    z>=ROOM.minZ+radius && z<=ROOM.maxZ-radius &&
-    !obstacles.some(o=>Math.abs(x-o.x)<o.hx+radius && Math.abs(z-o.z)<o.hz+radius);
+// Grid navigation compiled from the floor-plan geometry, never from hard-coded
+// room boundaries. Cached nodes/connections are reused by the visitor and pet.
+const STEP=.4;
+const key=(i,j)=>i+','+j;
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const candidates=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+class Heap{
+  data=[];
+  push(item){const a=this.data;let i=a.length;a.push(item);while(i>0){const p=(i-1)>>1;if(a[p].f<=item.f)break;a[i]=a[p];i=p;}a[i]=item;}
+  pop(){const a=this.data,first=a[0],last=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let c=i*2+1;if(c+1<a.length&&a[c+1].f<a[c].f)c++;if(a[c].f>=last.f)break;a[i]=a[c];i=c;}a[i]=last;}return first;}
 }
-export function nearestWalkable(target, obstacles, radius=.29) {
-  if(walkable(target.x,target.z,obstacles,radius)) return target;
-  let best=null, distance=Infinity;
-  for(let x=ROOM.minX+.35;x<ROOM.maxX-.3;x+=.25) for(let z=ROOM.minZ+.35;z<ROOM.maxZ-.3;z+=.25) {
-    if(!walkable(x,z,obstacles,radius)) continue;
-    const d=(x-target.x)**2+(z-target.z)**2;
-    if(d<distance){best={x,z};distance=d;}
+export function createNavigation(plan){
+  const cache=new Map(),contains=(x,z)=>!!plan.spaceAt(x,z);
+  function walkable(x,z,radius=.29){
+    if(!Number.isFinite(x)||!Number.isFinite(z)||radius<0)return false;
+    // Footprint must remain within the union of floor blocks, including seams.
+    for(const dx of [-radius,0,radius])for(const dz of [-radius,0,radius])if(!contains(x+dx,z+dz))return false;
+    return !plan.obstacles.some(o=>Math.abs(x-o.x)<o.hx+radius&&Math.abs(z-o.z)<o.hz+radius);
   }
-  return best;
-}
-export function segmentClear(start,end,obstacles,radius=.29){
-  const steps=Math.max(1,Math.ceil(Math.hypot(end.x-start.x,end.z-start.z)/.08));
-  for(let i=0;i<=steps;i++){
-    const a=i/steps;if(!walkable(start.x+(end.x-start.x)*a,start.z+(end.z-start.z)*a,obstacles,radius))return false;
+  function segmentClear(start,end,radius=.29){
+    const steps=Math.max(1,Math.ceil(distance(start,end)/.075));
+    for(let i=0;i<=steps;i++){const a=i/steps;if(!walkable(start.x+(end.x-start.x)*a,start.z+(end.z-start.z)*a,radius))return false;}
+    return true;
   }
-  return true;
-}
-export function route(start, target, obstacles) {
-  const finish=nearestWalkable(target,obstacles,.38);
-  if(!finish)return [];
-  if(segmentClear(start,finish,obstacles))return [finish];
-  const step=.44;
-  const key=(x,z)=>x+','+z;
-  const pos=(x,z)=>({x:ROOM.minX+x*step,z:ROOM.minZ+z*step});
-  const nodes=[];
-  for(let i=0;i<=Math.ceil((ROOM.maxX-ROOM.minX)/step);i++) for(let j=0;j<=Math.ceil((ROOM.maxZ-ROOM.minZ)/step);j++){
-    const p=pos(i,j);if(walkable(p.x,p.z,obstacles,.38))nodes.push({i,j,...p});
-  }
-  const nearest=p=>[...nodes].sort((a,b)=>(a.x-p.x)**2+(a.z-p.z)**2-(b.x-p.x)**2-(b.z-p.z)**2).find(n=>segmentClear(p,n,obstacles));
-  const s=nearest(start),e=nearest(finish);if(!s||!e)return [];
-  const map=new Map(nodes.map(n=>[key(n.i,n.j),n]));
-  const open=[s], prev=new Map(), g=new Map([[key(s.i,s.j),0]]);
-  const h=n=>Math.hypot(n.i-e.i,n.j-e.j);
-  while(open.length){
-    open.sort((a,b)=>g.get(key(a.i,a.j))+h(a)-g.get(key(b.i,b.j))-h(b));
-    const n=open.shift(),nk=key(n.i,n.j);
-    if(n.i===e.i&&n.j===e.j){
-      const result=[];let cur=n;
-      while(key(cur.i,cur.j)!==key(s.i,s.j)){
-        result.unshift({x:cur.x,z:cur.z});cur=prev.get(key(cur.i,cur.j));
+  function grid(radius){
+    const clearance=radius+.10,k=radius.toFixed(3);
+    if(cache.has(k))return cache.get(k);
+    const map=new Map();
+    // Iterate actual floor areas instead of a massive enclosing empty rectangle.
+    for(const s of plan.spaces){
+      for(let i=Math.ceil(s.minX/STEP);i<=Math.floor(s.maxX/STEP);i++)for(let j=Math.ceil(s.minZ/STEP);j<=Math.floor(s.maxZ/STEP);j++){
+        const x=i*STEP,z=j*STEP,id=key(i,j);
+        if(!map.has(id)&&walkable(x,z,clearance))map.set(id,{i,j,x,z,id});
       }
-      return [{x:s.x,z:s.z},...result,finish];
     }
-    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
-      const k=key(n.i+dx,n.j+dz),next=map.get(k);if(!next)continue;
-      if(dx&&dz&&(!map.has(key(n.i+dx,n.j))||!map.has(key(n.i,n.j+dz))))continue;
-      const ng=g.get(nk)+Math.hypot(dx,dz);
-      if(ng>=(g.get(k)??Infinity))continue;
-      g.set(k,ng);prev.set(k,n);if(!open.includes(next))open.push(next);
-    }
+    cache.set(k,map);return map;
   }
-  return [];
+  function nearestWalkable(target,radius=.29,maxDistance=5){
+    if(walkable(target.x,target.z,radius+.10))return {x:target.x,z:target.z};
+    let best=null,bestD=maxDistance;
+    for(const node of grid(radius).values()){
+      const d=distance(node,target);
+      if(d<bestD){best=node;bestD=d;}
+    }
+    return best?{x:best.x,z:best.z}:null;
+  }
+  function adjacent(point,map,radius){
+    const i=Math.round(point.x/STEP),j=Math.round(point.z/STEP),near=[];
+    for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const n=map.get(key(i+dx,j+dz));if(n)near.push(n);}
+    near.sort((a,b)=>distance(a,point)-distance(b,point));
+    return near.filter(n=>segmentClear(point,n,radius));
+  }
+  function route(start,target,radius=.29){
+    if(!walkable(start.x,start.z,radius))return [];
+    const finish=nearestWalkable(target,radius);
+    if(!finish)return [];
+    if(segmentClear(start,finish,radius))return [finish];
+    const map=grid(radius),starts=adjacent(start,map,radius),ends=adjacent(finish,map,radius);
+    if(!starts.length||!ends.length)return [];
+    const endIds=new Set(ends.map(n=>n.id)),open=new Heap(),g=new Map(),prev=new Map();
+    for(const node of starts){const cost=distance(start,node);g.set(node.id,cost);open.push({node,g:cost,f:cost+distance(node,finish)});}
+    while(open.data.length){
+      const cur=open.pop(),n=cur.node;
+      if(cur.g>g.get(n.id)+1e-9)continue;
+      if(endIds.has(n.id)){
+        const chain=[finish];let at=n;
+        while(at){chain.unshift({x:at.x,z:at.z});at=prev.get(at.id);}
+        // Smooth only along collision-safe line segments, keeping clearance.
+        const smooth=[];let p=start,i=0;
+        while(i<chain.length){
+          let j=chain.length-1;
+          while(j>i&&!segmentClear(p,chain[j],radius+.03))j--;
+          smooth.push(chain[j]);p=chain[j];i=j+1;
+        }
+        return smooth;
+      }
+      if(!n.neighbors){
+        n.neighbors=[];
+        for(const [di,dj] of candidates){
+          const next=map.get(key(n.i+di,n.j+dj));
+          if(!next||di&&dj&&(!map.has(key(n.i+di,n.j))||!map.has(key(n.i,n.j+dj))))continue;
+          if(segmentClear(n,next,radius+.10))n.neighbors.push(next);
+        }
+      }
+      for(const next of n.neighbors){
+        const cost=cur.g+distance(n,next);
+        if(cost>=(g.get(next.id)??Infinity))continue;
+        g.set(next.id,cost);prev.set(next.id,n);open.push({node:next,g:cost,f:cost+distance(next,finish)});
+      }
+    }
+    return [];
+  }
+  // Route to an accessible face of a rectangular fixture, not its centre.
+  function routeToDisplay(start,display,radius=.29){
+    const pad=radius+.48,cx=display.x,cz=display.z,hx=display.hx,hz=display.hz;
+    const points=[];
+    for(const t of [-.65,0,.65]){
+      points.push({x:cx+t*hx,z:cz-hz-pad},{x:cx+t*hx,z:cz+hz+pad},{x:cx-hx-pad,z:cz+t*hz},{x:cx+hx+pad,z:cz+t*hz});
+    }
+    points.sort((a,b)=>distance(a,start)-distance(b,start));
+    for(const point of points){
+      if(plan.spaceAt(point.x,point.z)?.id!==display.space||!walkable(point.x,point.z,radius+.10))continue;
+      const result=route(start,point,radius);if(result.length)return result;
+    }
+    return [];
+  }
+  function routeToSpace(start,space,radius=.29){
+    const [x,z]=space.center;
+    // A centre may contain a large exhibit. Find a nearby point within this
+    // specific space rather than silently snapping to another room.
+    const points=[{x,z},...grid(radius).values()].filter(p=>plan.spaceAt(p.x,p.z)?.id===space.id&&walkable(p.x,p.z,radius+.10));
+    points.sort((a,b)=>distance(a,{x,z})-distance(b,{x,z}));
+    for(const point of points.slice(0,25)){const result=route(start,point,radius);if(result.length)return result;}
+    return [];
+  }
+  return {walkable,segmentClear,nearestWalkable,route,routeToDisplay,routeToSpace};
 }

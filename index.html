@@ -15,9 +15,9 @@
       <nav aria-label="Main navigation"><button id="gallery-tab" class="navbtn active">Gallery</button><button id="collection-tab" class="navbtn">Collection</button><button id="about-tab" class="navbtn">About</button></nav>
       <span class="counter" id="counter">0 exhibits</span>
     </header>
-    <div class="room-label"><span class="room-name">THE PRINT GALLERY</span><span class="room-sub">Main Hall <i></i> Prototype</span></div>
+    <div class="room-label"><span class="room-name">THE PRINT GALLERY</span><span class="room-sub" id="room-current">Main Hall</span><select id="room-select" aria-label="Walk to room"></select></div>
     <div id="labels" aria-label="Exhibits"></div>
-    <div class="camera-tools"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><button id="reset" title="Return to entrance" aria-label="Return to entrance">⌂</button></div>
+    <div class="camera-tools"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><button id="overview" title="Museum overview" aria-label="Museum overview" aria-pressed="false">▧</button><button id="reset" title="Return to entrance" aria-label="Return to entrance">⌂</button></div>
     <div class="controls">
       <div class="controls-desktop"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Move <span class="separator"></span><span>Click to walk</span><span class="separator"></span><kbd>E</kbd> Inspect <span class="separator"></span><kbd>Esc</kbd> Close</div>
       <div class="controls-mobile">Tap the floor to walk · Tap an exhibit to inspect</div>
@@ -37,7 +37,7 @@
       </div>
     </aside>
     <dialog id="collection"><div class="modal-title"><div><span class="eyebrow">3D SPACE</span><h2>Collection</h2></div><button class="icon-btn close-modal" aria-label="Close collection">×</button></div><div class="collection-list" id="collection-list"></div></dialog>
-    <dialog id="about"><div class="modal-title"><div><span class="eyebrow">3D SPACE</span><h2>About the gallery</h2></div><button class="icon-btn close-modal" aria-label="Close about">×</button></div><p>A little digital museum for physical things. Walk around, discover objects, and inspect their actual 3D geometry.</p><p>This first preview uses original example meshes. Published designs will be sourced from the repository, with maker-configured display sizes and optional MakerWorld print links.</p><button class="primary close-modal">Back to the gallery</button></dialog>
+    <dialog id="about"><div class="modal-title"><div><span class="eyebrow">3D SPACE</span><h2>About the gallery</h2></div><button class="icon-btn close-modal" aria-label="Close about">×</button></div><p>A little digital museum for physical things. Walk around, discover objects, and inspect their actual 3D geometry.</p><p>Every exhibit is based on its supplied 3D design files. Empty pedestals are reserved for future designs. Explore connected rooms and return as the collection grows.</p><button class="primary close-modal">Back to the gallery</button></dialog>
     <div id="notice" class="notice" role="status" hidden></div>
     <div id="loading" class="loading"><div class="loading-cube">◇</div><strong>Opening the gallery</strong><span>Preparing the exhibits…</span></div>
   </main>

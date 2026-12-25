@@ -18,16 +18,15 @@ from a concept render. Set the model upright (+Y) or specify Euler rotation in
 `src/catalog.json`. The viewer centers models horizontally and puts the lowest
 point on the plinth. `displayHeight` is a gallery-world height, never a print size.
 
-The sample catalog uses five generated STL/GLB meshes. Their original source is
-`scripts/generate-demo.mjs`; run `npm run generate:demo` to reproduce them.
-They are demonstrations, not validated printable models. They have no MakerWorld
-links and are clearly tagged as demos. Remove them as real designs are onboarded.
+The live catalog includes only actual supplied designs. Empty displays do not
+need catalog entries.
 
 For each published design, add an entry to `src/catalog.json` with:
 
 - Unique `id`, title, category and description.
 - Actual repository-relative `source` and `preview` paths.
-- `position` (X/Z, inside the hall) and `displayHeight` (world units);
+- `displayHeight` (default world units); assign the exhibit to a display in
+  `src/layout.json` and optionally override its height there.
   optional `rotation` (radians, X/Y/Z) and `smooth` (STL-only normals).
 - Optional `color` and `variants` for uniform-colour previews. Leave variants
   empty on a GLB where original multicolour materials should be preserved.

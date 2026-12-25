@@ -6,9 +6,7 @@ import { resolve, extname, sep } from 'node:path';
 import assert from 'node:assert/strict';
 const root=resolve('dist');
 const catalog=JSON.parse(await readFile('src/catalog.json','utf8'));
-const first=catalog[0],colourItem=catalog.find(item=>item.variants?.length>=2)??first;
-const colour=colourItem.variants?.[1];
-const multicolour=catalog.find(item=>item.preview.endsWith('.glb')&&!item.variants?.length);
+const first=catalog[0];
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.stl':'application/octet-stream','.glb':'model/gltf-binary'};
 const server=createServer(async(req,res)=>{
   try{
@@ -34,29 +32,35 @@ try {
   await page.locator('#loading').waitFor({state:'hidden',timeout:60000});
   assert.equal(await page.locator('.exhibit-label').count(),catalog.length);
   assert.equal(await page.locator('#notice').isVisible(),false);
-  // Collection works without walking; single-colour inspector preserves state.
+  // Real source-derived GLB, with no demo entries or single-colour swatches.
+  assert.equal(await page.locator('#counter').textContent(),'1 exhibit');
   await page.getByRole('button',{name:'Collection',exact:true}).click();
-  await page.locator('#collection-list button').nth(catalog.indexOf(colourItem)).click();
+  assert.equal(await page.locator('#collection-list button').count(),1);
+  await page.locator('#collection-list button').first().click();
   await page.locator('#panel').waitFor({state:'visible'});
-  assert.equal(await page.locator('#title').textContent(),colourItem.title);
-  if(colour){await page.getByRole('button',{name:colour.name,exact:true}).click();assert.equal(await page.getByRole('button',{name:colour.name,exact:true}).getAttribute('aria-pressed'),'true');}
-  await page.locator('#scale').fill('1.3');assert.equal(await page.locator('#scale-value').textContent(),'1.3×');
-  if(colourItem.demo)assert.equal(await page.locator('#makerworld').isVisible(),false);
+  assert.equal(await page.locator('#title').textContent(),first.title);
+  assert.equal(await page.locator('#variant-section').isVisible(),false);
+  assert.equal(await page.locator('#makerworld').isVisible(),false);
+  await page.locator('#scale').fill('1.3');
+  assert.equal(await page.locator('#scale-value').textContent(),'1.3×');
+  if(process.env.GALLERY_SCREENSHOT_DIR)await page.screenshot({path:process.env.GALLERY_SCREENSHOT_DIR+'/inspector.png'});
   await page.keyboard.press('Escape');await page.locator('#panel').waitFor({state:'hidden'});
-  // Multi-material GLB opens without single-colour swatches.
-  if(multicolour){
-    await page.getByRole('button',{name:'Collection',exact:true}).click();
-    await page.locator('#collection-list button').nth(catalog.indexOf(multicolour)).click();
-    assert.equal(await page.locator('#title').textContent(),multicolour.title);
-    assert.equal(await page.locator('#variant-section').isVisible(),false);
-    await page.getByRole('button',{name:'Close exhibit'}).click();
-  }
-  // Click a model's label from the entrance and walk to it.
-  await page.getByRole('button',{name:'Walk to '+colourItem.title}).click();
+  await page.getByRole('button',{name:'Return to entrance'}).click();
+  if(process.env.GALLERY_SCREENSHOT_DIR)await page.screenshot({path:process.env.GALLERY_SCREENSHOT_DIR+'/hall.png'});
+  // Click the only exhibit's label and walk to it.
+  await page.getByRole('button',{name:'Walk to '+first.title}).click();
   await page.locator('#panel').waitFor({state:'visible',timeout:90000});
-  assert.equal(await page.locator('#title').textContent(),colourItem.title);
+  assert.equal(await page.locator('#title').textContent(),first.title);
   assert.equal(await page.locator('#scale-value').textContent(),'1.3×');
   await page.getByRole('button',{name:'Close exhibit'}).click();
+  // A named room is reached through both corridor openings, with overview mode.
+  await page.getByRole('button',{name:'Museum overview'}).click();
+  assert.equal(await page.getByRole('button',{name:'Museum overview'}).getAttribute('aria-pressed'),'true');
+  if(process.env.GALLERY_SCREENSHOT_DIR)await page.screenshot({path:process.env.GALLERY_SCREENSHOT_DIR+'/overview.png'});
+  await page.getByLabel('Walk to room').selectOption('design-studio');
+  await page.waitForFunction(()=>document.getElementById('room-current').textContent==='Design Studio',{},{timeout:180000});
+  await page.getByRole('button',{name:'Return to entrance'}).click();
+  assert.equal(await page.locator('#room-current').textContent(),'Main Hall');
   // Mobile viewport exposes touch controls and uses the same model metadata.
   await page.setViewportSize({width:390,height:844});
   assert(await page.locator('#joystick').isVisible());
@@ -76,7 +80,7 @@ try {
   await fallback.goto('http://127.0.0.1:'+server.address().port+'/3d-space/');
   await fallback.locator('#collection').waitFor({state:'visible'});
   assert.equal(await fallback.locator('.fallback-item').count(),catalog.length);
-  console.log('Production gallery smoke test passed (nested Pages URL, STL/GLB, variants, scale, walking, mobile).');
+  console.log('Production gallery smoke test passed (nested Pages URL, real GLB, scale, cross-room walking, mobile and WebGL fallback).');
 }finally{
   await browser?.close();await new Promise(r=>server.close(r));
 }

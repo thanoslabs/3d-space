@@ -1,19 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {walkable,nearestWalkable,route} from '../src/navigation.js';
-const obstacles=[{x:0,z:0,hx:1.5,hz:1.5}];
-test('walking is bounded by floor and plinth',()=>{
-  assert(walkable(4,4,obstacles));assert(!walkable(0,0,obstacles));assert(!walkable(9,0,obstacles));
+import {readFileSync} from 'node:fs';
+import {compileLayout} from '../src/layout.js';
+import {createNavigation} from '../src/navigation.js';
+const config=JSON.parse(readFileSync(new URL('../src/layout.json',import.meta.url),'utf8'));
+const catalog=JSON.parse(readFileSync(new URL('../src/catalog.json',import.meta.url),'utf8'));
+const plan=compileLayout(config,catalog),nav=createNavigation(plan);
+test('floor and wall collision is consistent across room boundaries',()=>{
+  assert(nav.walkable(3,4));assert(!nav.walkable(0,-.8));assert(!nav.walkable(10,4));assert(!nav.walkable(9,3));
+  assert(nav.walkable(9,0));assert(nav.walkable(14,0));assert(!nav.walkable(14,1.8));
+  assert(!nav.segmentClear({x:8,z:3},{x:9.5,z:1}));
 });
-test('blocked destination resolves to a nearby walkable point',()=>{
-  const p=nearestWalkable({x:0,z:0},obstacles);assert(walkable(p.x,p.z,obstacles));
-});
-test('route detours around an obstruction',()=>{
-  const start={x:-4,z:0},end={x:4,z:0};
-  const path=route(start,end,obstacles);assert(path.length>2);assert.deepEqual(path.at(-1),end);
-  let prev=start;
-  for(const p of path){
-    for(let a=0;a<=1;a+=.1)assert(walkable(prev.x+(p.x-prev.x)*a,prev.z+(p.z-prev.z)*a,obstacles));
-    prev=p;
+test('a route through the corridor reaches the studio and every display',()=>{
+  const route=nav.routeToSpace(plan.spawn,plan.byId.get('design-studio'));
+  assert(route.length>0);assert.equal(plan.spaceAt(route.at(-1).x,route.at(-1).z).id,'design-studio');
+  for(const points of [route,...plan.displays.map(d=>nav.routeToDisplay(plan.spawn,d))]){
+    assert(points.length>0);let prev=plan.spawn;
+    for(const point of points){assert(nav.segmentClear(prev,point));prev=point;}
   }
+});
+test('fixture dimensions and rotation are configurable; catalog can be unplaced',()=>{
+  const copy=structuredClone(config);const display=copy.spaces[2].displays[1];
+  display.size=[1.4,2];display.rotation=90;delete copy.spaces[0].displays[0].exhibit;
+  const p=compileLayout(copy,catalog),d=p.displays.find(d=>d.id===display.id);
+  assert.equal(p.exhibits[0].placement,null);assert.equal(d.hx,1);assert.equal(d.hz,.7);
+});
+test('reject invalid layouts instead of generating impossible routes',()=>{
+  const cases=[
+    [c=>c.spaces[2].center=[10,0],/overlaps/],
+    [c=>c.connections[0].width=5,/doorway does not fit/],
+    [c=>c.connections.pop(),/disconnected/],
+    [c=>c.spaces[0].displays[1].exhibit=catalog[0].id,/placed more than once/],
+    [c=>c.spaces[0].displays[1].exhibit='unknown',/unknown exhibit/],
+    [c=>c.spawn.position=[0,-.8],/spawn is blocked/]
+  ];
+  for(const [mutate,pattern] of cases){const c=structuredClone(config);mutate(c);assert.throws(()=>compileLayout(c,catalog),pattern);}
 });

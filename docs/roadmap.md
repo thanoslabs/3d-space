@@ -26,8 +26,9 @@ benches and a restrained dark UI. The source model stays visually faithful.
 | M4 — Expand collections | Named themed rooms, configurable layout, navigation between rooms, new exhibit templates, optional discovery progress | Add designs and rooms by metadata and files, not engine changes |
 | M5 — Release hardening | Browser/device coverage, WebGL failure fallback, lazy-load larger collections, performance budgets and licensing checks | Reliable GitHub Pages release and documented contribution workflow |
 
-M0/M1 form the first reviewable implementation. M2 requires actual design files
-and verified MakerWorld URLs from the owner. Subsequent milestones depend on feedback.
+M0/M1 form the first reviewable implementation. M2 has begun with Puffer Snoopy
+V1.4; add verified MakerWorld URLs once supplied. The configurable layout portion
+of M4 is implemented early. Subsequent milestones depend on feedback.
 
 ## Architecture
 
@@ -49,7 +50,7 @@ and verified MakerWorld URLs from the owner. Subsequent milestones depend on fee
 
 ## Review and iteration
 
-Start with a small hall (five original demonstration exhibits, no print claims),
-then replace the demos with actual source-derived models. Confirm camera angle,
+The first hall of demonstration models has been replaced by one source-derived
+centerpiece and empty displays, with a corridor leading to a second room. Confirm camera angle,
 character sizing, mobile framing, exhibit placement and inspector interactions
 before authoring a larger museum or expensive bespoke art.
