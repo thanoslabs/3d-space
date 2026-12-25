@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#211f22"/>
+<meta name="description" content="An interactive museum of 3D-printable objects."/>
+<title>3d-space — The Print Gallery</title>
+</head>
+<body>
+  <main id="app">
+    <canvas id="museum" tabindex="0" aria-label="Interactive 3D museum"></canvas>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="3d-space home"><span class="brand-icon" aria-hidden="true">◇</span>3d-space<span class="dot">.</span></a>
+      <nav aria-label="Main navigation"><button id="gallery-tab" class="navbtn active">Gallery</button><button id="collection-tab" class="navbtn">Collection</button><button id="about-tab" class="navbtn">About</button></nav>
+      <span class="counter" id="counter">0 exhibits</span>
+    </header>
+    <div class="room-label"><span class="room-name">THE PRINT GALLERY</span><span class="room-sub">Main Hall <i></i> Prototype</span></div>
+    <div id="labels" aria-label="Exhibits"></div>
+    <div class="camera-tools"><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><button id="reset" title="Return to entrance" aria-label="Return to entrance">⌂</button></div>
+    <div class="controls">
+      <div class="controls-desktop"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Move <span class="separator"></span><span>Click to walk</span><span class="separator"></span><kbd>E</kbd> Inspect <span class="separator"></span><kbd>Esc</kbd> Close</div>
+      <div class="controls-mobile">Tap the floor to walk · Tap an exhibit to inspect</div>
+    </div>
+    <div class="joystick" id="joystick" aria-label="Move character"><div class="joystick-knob" id="joystick-knob"></div></div>
+    <aside class="panel" id="panel" aria-label="Exhibit details" hidden>
+      <div class="panel-top"><span>EXHIBIT DETAILS</span><button id="close-panel" class="icon-btn" aria-label="Close exhibit">×</button></div>
+      <div class="preview"><canvas id="preview" aria-label="Rotate and zoom the selected model"></canvas><span class="preview-hint">Drag to rotate · Scroll to zoom</span><button id="reset-view" class="view-reset" aria-label="Reset model view">↺</button></div>
+      <div class="panel-content">
+        <div class="eyebrow" id="category"></div><h1 id="title"></h1><p id="description"></p>
+        <div id="variant-section"><div class="field-heading">Preview colour</div><div id="variants" class="swatches"></div></div>
+        <div class="scale-field"><label for="scale">Display scale <output id="scale-value">1.0×</output></label><input id="scale" type="range" min=".5" max="1.5" step=".05" value="1"><small>Changes presentation only, not print dimensions.</small></div>
+        <div id="profiles"></div>
+        <a id="makerworld" class="primary" target="_blank" rel="noopener noreferrer" hidden>Open on MakerWorld <span aria-hidden="true">↗</span></a>
+        <div id="unpublished" class="unpublished" hidden>Print project not yet published.</div>
+        <div class="panel-footer" id="model-status"></div>
+      </div>
+    </aside>
+    <dialog id="collection"><div class="modal-title"><div><span class="eyebrow">3D SPACE</span><h2>Collection</h2></div><button class="icon-btn close-modal" aria-label="Close collection">×</button></div><div class="collection-list" id="collection-list"></div></dialog>
+    <dialog id="about"><div class="modal-title"><div><span class="eyebrow">3D SPACE</span><h2>About the gallery</h2></div><button class="icon-btn close-modal" aria-label="Close about">×</button></div><p>A little digital museum for physical things. Walk around, discover objects, and inspect their actual 3D geometry.</p><p>This first preview uses original example meshes. Published designs will be sourced from the repository, with maker-configured display sizes and optional MakerWorld print links.</p><button class="primary close-modal">Back to the gallery</button></dialog>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="loading" class="loading"><div class="loading-cube">◇</div><strong>Opening the gallery</strong><span>Preparing the exhibits…</span></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
